@@ -2401,7 +2401,7 @@
                    (navigator.deviceMemory && navigator.deviceMemory <= 3);
     const isCoarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     const __qs = new URLSearchParams(location.search);
-    /* Quality ladder: the governor only ever steps DOWN (never oscillates). ?q=0..3 pins a level, ?debug=1 shows fps. */
+    /* Quality ladder: the governor steps DOWN below 50 fps and back UP after 3 s holding 60 (a level that fails after a step-up is never retried). ?q=0..3 pins a level, ?debug=1 shows fps. */
     /* stars = 1.00 on every level: the star count is a per-token trait (5,200-7,000) shown in the data pop-up, so quality never trims it. */
     /* The ladder only changes render COST (resolution, MSAA, bloom size, shader approximation). ring/stars stay 1.00 on every
        level: particle count, star count and rune texture are the token's metadata (shown in the popup) and must never degrade. */
@@ -2742,7 +2742,8 @@ function colorName(L, C, h) {
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.set(0, 0, 10);
 
-    const getDPR = () => Math.min(window.devicePixelRatio || 1, QUALITY[qLevel].dpr);
+    const MOBILE_DPR_CAP = 1.5;   // touch devices never render above 1.5x: sharp enough on a phone, much cheaper per frame
+    const getDPR = () => Math.min(window.devicePixelRatio || 1, QUALITY[qLevel].dpr, isCoarse ? MOBILE_DPR_CAP : Infinity);
 
     const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: "high-performance", alpha: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -3623,7 +3624,7 @@ function colorName(L, C, h) {
         if (composer) {
             try { composer.renderTarget1.dispose(); composer.renderTarget2.dispose(); } catch (e) {}
             if (bloomPass && bloomPass.dispose) { try { bloomPass.dispose(); } catch (e) {} }
-            /* release shader materials / quads the targets-only dispose leaves behind (runs at most 3x: governor never steps up) */
+            /* release shader materials / quads the targets-only dispose leaves behind (bounded: each level is retried at most once) */
             try {
                 const mats = [];
                 if (bloomPass) {
@@ -3670,11 +3671,11 @@ function colorName(L, C, h) {
     applyQuality(qLevel);
 
     /* Frame governor: target band 60-140 fps.
-       - floor 60: after warm-up, if the measured average frame time falls below ~57 fps the quality ladder steps DOWN
-         (30 Hz panels keep a 30 fps budget); it never steps up, so it cannot oscillate.
+       - floor: after warm-up, if the measured average falls below 50 fps the quality ladder steps DOWN (30 Hz panels keep a 30 fps budget);
+         if it holds the 60 fps budget for 3 s it steps back UP one level. A level that fails right after a step-up is blocked, so it cannot oscillate.
        - ceiling 140: animate() skips vsync ticks that arrive sooner than 1000/140 ms (240/360 Hz panels land on 120/180->90 etc.). */
     const FPS_MIN = 60, FPS_MAX = 140, MIN_FRAME_MS = 1000 / FPS_MAX;
-    const GOV = { last: 0, warm: 90, cool: 0, sum: 0, n: 0, buf: [], budget: 1000 / FPS_MIN };
+    const GOV = { last: 0, warm: 90, cool: 0, sum: 0, n: 0, buf: [], budget: 1000 / FPS_MIN, okSince: 0, upAt: 0, floorQ: BASE_Q };
 
     /* Realtime FPS meter (always on; ?fps=0 hides it, H toggles it) */
     const fpsEl = (function () {
@@ -3737,8 +3738,16 @@ function colorName(L, C, h) {
                     GOV.sum += d;
                     if (++GOV.n >= 30) {
                         const avg = GOV.sum / GOV.n; GOV.sum = 0; GOV.n = 0;
-                        const tol = GOV.budget > 20 ? 1.25 : 1.15;      // 60 fps floor: step down below ~52 fps (avoids stepping on short hitches)
-                        if (avg > GOV.budget * tol && qLevel < QUALITY.length - 1) { applyQuality(qLevel + 1); GOV.cool = 30; FPSM.min = 1e9; FPSM.max = 0; }
+                        const tol = GOV.budget > 20 ? 1.25 : 1.2;       // 60 fps budget: step DOWN only when the average falls below 50 fps (20 ms)
+                        if (avg > GOV.budget * tol && qLevel < QUALITY.length - 1) {
+                            if (GOV.upAt && now - GOV.upAt < 8000) GOV.floorQ = qLevel + 1;   // the level we just stepped up to failed: never retry it
+                            applyQuality(qLevel + 1); GOV.cool = 30; GOV.okSince = 0; GOV.upAt = 0; FPSM.min = 1e9; FPSM.max = 0;
+                        } else if (qLevel > GOV.floorQ && avg <= GOV.budget * 1.03) {      // holding the budget (about 60 fps or better)
+                            if (!GOV.okSince) GOV.okSince = now;
+                            else if (now - GOV.okSince >= 3000) {                          // ...for 3 s: step back UP one level
+                                applyQuality(qLevel - 1); GOV.cool = 30; GOV.okSince = 0; GOV.upAt = now; FPSM.min = 1e9; FPSM.max = 0;
+                            }
+                        } else GOV.okSince = 0;
                     }
                 }
             }
@@ -3955,7 +3964,7 @@ function colorName(L, C, h) {
             /* new viewport (fullscreen enter/exit, window resize): the old quality verdict no longer applies ->
                restore the base level and let the governor re-measure, so leaving/entering fullscreen never leaves the image stuck soft */
             if (forcedQ < 0 && qLevel !== BASE_Q) applyQuality(BASE_Q);
-            Object.assign(GOV, { warm: 60, cool: 0, sum: 0, n: 0, buf: [] }); FPSM.min = 1e9; FPSM.max = 0;
+            Object.assign(GOV, { warm: 60, cool: 0, sum: 0, n: 0, buf: [], okSince: 0, upAt: 0, floorQ: BASE_Q }); FPSM.min = 1e9; FPSM.max = 0;
             const dpr = getDPR();
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
