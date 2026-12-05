@@ -3789,6 +3789,11 @@ if (typeof window.videoCullingObserver === 'undefined') {
                         entry.target._hlsInstance.startLoad();
                         entry.target._hlsStarted = true;
                     }
+                    if (entry.target.dataset.manualPlay === "1") {
+                        // วิดีโอกล่อง 1: ไม่เล่นเอง — เล่นต่อเฉพาะกรณีผู้ใช้กดเล่นไว้แล้วเลื่อนออก/กลับเข้าจอ
+                        if (entry.target.dataset.sovResume === "1") { delete entry.target.dataset.sovResume; entry.target.play().catch(() => {}); }
+                        return;
+                    }
                     const playPromise = entry.target.play();
                     if (playPromise !== undefined) {
                         playPromise.catch((error) => {
@@ -3811,6 +3816,7 @@ if (typeof window.videoCullingObserver === 'undefined') {
                     }
                 } else {
                     entry.target.dataset.inViewport = "false";
+                    if (!entry.target.paused && entry.target.dataset.manualPlay === "1") entry.target.dataset.sovResume = "1";
                     entry.target.pause();
                     if (entry.target._hlsInstance) {
                         try { 
@@ -3922,9 +3928,12 @@ function renderMediaToDOM(container, resolvedMedia, mediaType, abortSignal) {
         el.playsInline = true; 
         el.setAttribute('webkit-playsinline', 'true');
         el.preload = 'none'; 
+        const manualPlay = /^flipface-/.test(container.id || '');
+        if (manualPlay) { el.dataset.manualPlay = "1"; el.preload = 'metadata'; }
         
         const handlePlay = (videoEl) => {
             if (abortSignal && abortSignal.aborted) return;
+            if (videoEl.dataset.manualPlay === "1" && videoEl.dataset.userPlayed !== "1") return; // ต้องรอผู้ใช้กด ▶
             const playPromise = videoEl.play();
             
             if (playPromise !== undefined) {
@@ -4001,7 +4010,29 @@ function renderMediaToDOM(container, resolvedMedia, mediaType, abortSignal) {
             };
         }
         
+        if (manualPlay) {
+            const ov = document.createElement('button');
+            ov.type = 'button';
+            ov.className = 'play-overlay-btn sov-manual-play';
+            ov.setAttribute('aria-label', 'Play video');
+            ov.textContent = '▶';
+            ov.style.cssText = 'position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:9999px;background:rgba(0,0,0,.65);border:1px solid #b45309;color:#fcd34d;font-size:22px;z-index:30;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+            ov.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                el.dataset.userPlayed = "1";
+                if (el._hlsInstance && !el._hlsStarted) { try { el._hlsInstance.startLoad(); el._hlsStarted = true; } catch (_) {} }
+                el.play().catch(console.error);
+            });
+            el.addEventListener('play', () => { ov.style.display = 'none'; });
+            el.addEventListener('pause', () => { ov.style.display = 'flex'; });
+            el.addEventListener('click', () => { if (!el.paused) el.pause(); });
+            if (!abortSignal || !abortSignal.aborted) container.appendChild(ov);
+            if (abortSignal) abortSignal.addEventListener('abort', () => ov.remove(), { once: true });
+        }
+
         el.onloadedmetadata = () => {
+            if (manualPlay && (!abortSignal || !abortSignal.aborted)) el.classList.remove('opacity-0');
             if ((!abortSignal || !abortSignal.aborted) && typeof container._onMediaSize === 'function' && el.videoWidth && el.videoHeight) {
                 container._onMediaSize(el.videoWidth, el.videoHeight);
             }
@@ -4028,6 +4059,7 @@ function renderMediaToDOM(container, resolvedMedia, mediaType, abortSignal) {
     }
 
     el.onerror = () => {
+        container.querySelectorAll('.sov-manual-play').forEach((b) => b.remove());
         el.remove(); 
         if (!abortSignal || !abortSignal.aborted) {
             renderEmptyState(container, "ARTIFACT CORRUPTED (RENDER FAILED)", "text-red-500");
@@ -4691,7 +4723,7 @@ function _autoSpinWhenLoaded(frame) {
 // หยุด = เก็บ callback ไว้ในคิว (GPU ไม่ทำงาน) | เล่นต่อ = คืนคิว + ชดเชยเวลา ภาพจึงไม่กระโดด
 // นอกจากปุ่มแล้ว ระบบหยุดอัตโนมัติเมื่อกล่องเลื่อนพ้นจอหรือสลับแท็บ แล้วเล่นต่อเมื่อกลับมา
 // ==============================================================================
-const PREVIEW_3D_DEFAULT_PAUSED = false; // true = เริ่มที่ "หยุด" (ประหยัดแบตสุด) กดเล่นเมื่อต้องการ
+const PREVIEW_3D_DEFAULT_PAUSED = true; // เริ่มที่ "หยุด" เสมอ — ต้องกด ▶ PLAY 3D ก่อนจึงจะเล่น (ภาพนิ่งไม่ต้องกด)
 const PREVIEW_3D_HOSTS = ["previewBackContainer", "previewVideoContainer"];
 
 function _installFrameGate(frame) {
@@ -4706,13 +4738,13 @@ function _installFrameGate(frame) {
     const nativeRaf = win.requestAnimationFrame.bind(win);
     const nativeCancel = win.cancelAnimationFrame.bind(win);
     const nativeNow = win.performance.now.bind(win.performance);
-    const g = { paused: false, queue: new Map(), nextId: 1e9, offset: 0, pausedAt: 0 };
+    const g = { paused: false, queue: new Map(), nextId: 1e9, offset: 0, pausedAt: 0, frames: 0, held: new Set() };
     const now = () => (g.paused ? g.pausedAt : nativeNow()) - g.offset;
 
     win.performance.now = now;
     win.requestAnimationFrame = (cb) => {
         if (g.paused) { const id = g.nextId++; g.queue.set(id, cb); return id; }
-        return nativeRaf((t) => { if (g.paused && t > g.pausedAt) g.pausedAt = t; cb(t - g.offset); });
+        return nativeRaf((t) => { g.frames++; if (g.paused && t > g.pausedAt) g.pausedAt = t; cb(t - g.offset); });
     };
     win.cancelAnimationFrame = (id) => { if (!g.queue.delete(id)) nativeCancel(id); };
 
@@ -4739,8 +4771,17 @@ function _installFrameGate(frame) {
             g.queue.clear();
             pending.forEach((cb) => nativeRaf((t) => cb(t - g.offset)));
             mediaToggle(false);
+            g.held.forEach((m) => { try { m.play().catch(() => {}); } catch (_) {} });
+            g.held.clear();
         }
     };
+    // ระหว่างหยุด ถ้าเสียง/วิดีโอใน iframe พยายามเล่นเอง ให้หยุดไว้ก่อน แล้วเล่นต่อตอนกด PLAY
+    try {
+        win.document.addEventListener("play", (e) => {
+            const m = e.target;
+            if (g.paused && m && typeof m.pause === "function") { g.held.add(m); m.pause(); }
+        }, true);
+    } catch (_) {}
     win.__sovGate = g;
     return g;
 }
@@ -4762,13 +4803,14 @@ function _wire3DPlayback(host, frame) {
     if (host._ctl) {
         try { host._ctl.io && host._ctl.io.disconnect(); } catch (_) {}
         clearInterval(host._ctl.timer);
+        clearInterval(host._ctl.settleTimer);
     }
     const ctl = {
-        manual: host._ctl ? host._ctl.manual : PREVIEW_3D_DEFAULT_PAUSED,
-        visible: true, gate: null, io: null, timer: null
+        manual: PREVIEW_3D_DEFAULT_PAUSED,
+        visible: true, settled: false, gate: null, io: null, timer: null, settleTimer: null
     };
     host._ctl = ctl;
-    const want = () => ctl.manual || !ctl.visible || document.hidden;
+    const want = () => (ctl.manual && ctl.settled) || !ctl.visible || document.hidden;
     ctl.apply = () => { if (ctl.gate) ctl.gate.setPaused(want()); _refresh3DUi(host); };
 
     // ปุ่มเล่นใหญ่ทับกล่อง (โผล่เฉพาะตอนผู้ใช้กดหยุด; ใช้ได้ตอนเต็มจอด้วย)
@@ -4788,8 +4830,17 @@ function _wire3DPlayback(host, frame) {
         const g = _installFrameGate(frame);
         if (!g) return false;
         ctl.gate = g;
-        // ถ้าต้องหยุดตั้งแต่เริ่ม รอให้วาดเฟรมแรกก่อน จะได้ไม่ค้างเป็นจอดำ
-        if (want()) setTimeout(ctl.apply, 900); else ctl.apply();
+        // ให้วาดเฟรมแรก ๆ ก่อน (อย่างน้อย 30 เฟรม หรือสูงสุด 7 วิ) แล้วจึงหยุดรอการกด PLAY — ไม่ค้างเป็นจอดำ
+        ctl.apply();
+        const t0 = Date.now();
+        ctl.settleTimer = setInterval(() => {
+            if (!frame.isConnected || ctl.gate !== g) { clearInterval(ctl.settleTimer); return; }
+            if (g.frames >= 30 || Date.now() - t0 > 7000) {
+                clearInterval(ctl.settleTimer);
+                ctl.settled = true;
+                ctl.apply();
+            }
+        }, 100);
         return true;
     };
     let polls = 0;
@@ -4982,11 +5033,7 @@ const renderDeedMediaPreview = async (data, tokenId) => {
 
     // [V18-LAYOUT] เหรียญพิเศษ (สภา 111–999 / ตอง 1111–5555) → กล่อง 3 | เหรียญมาตรฐาน → กล่อง 2
     // รูปจากเชนแสดงที่กล่อง 1 เท่านั้น กล่องที่ไม่เกี่ยวข้องค้างสถานะล่าสุด ไม่รีโหลด
-    if (Number(tokenId) === 1) {
-        renderMediaBox2(CANVAS_BASE_URL + "SOVEREIGN_AWAKENING.html?token=1");
-        renderMediaBox3(pick3DFile(1)); // ARC-01
-    } else if (isCouncilToken(tokenId)) renderMediaBox3(pick3DFile(tokenId));
-    else { renderMediaBox2(pick3DFile(tokenId)); renderMediaBox3(CANVAS_PREVIEW_MODE3); }
+    routeModelBoxes(tokenId);
 
     if (typeof currentLoadedMediaData !== "undefined" && currentLoadedMediaData) {
         currentLoadedMediaData.front = imageFront;
@@ -4995,10 +5042,39 @@ const renderDeedMediaPreview = async (data, tokenId) => {
     }
 };
 
+// [OPEN-VIEW] เลือกไฟล์โมเดล 3D ตามเลข token — ไฟล์อยู่ใน repo/GitHub เดียวกัน ไม่ต้องอ่านจากเชน
+// ใครก็เปิดดูโมเดลของเลขไหนก็ได้ ไม่ว่ามิ้นแล้วหรือยัง และไม่ต้องต่อกระเป๋า
+function routeModelBoxes(tokenId) {
+    const id = Number(tokenId);
+    // เปลี่ยนเลขทุกครั้ง = หยุดทุกจอ 3D รอให้กด PLAY ใหม่ (รวมจอที่ไม่ได้โหลดไฟล์ใหม่)
+    PREVIEW_3D_HOSTS.forEach((hid) => {
+        const h = document.getElementById(hid);
+        if (h && h._ctl) { h._ctl.manual = true; h._ctl.apply(); }
+    });
+    if (id === 1) {
+        renderMediaBox2(CANVAS_BASE_URL + "SOVEREIGN_AWAKENING.html?token=1");
+        renderMediaBox3(pick3DFile(1)); // ARC-01
+    } else if (isCouncilToken(id)) renderMediaBox3(pick3DFile(id));
+    else { renderMediaBox2(pick3DFile(id)); renderMediaBox3(CANVAS_PREVIEW_MODE3); }
+}
+
 const clearDeedMediaPreview = (tokenId, stateLabel = "NO ON-CHAIN MEDIA") => {
     const mediaLabel = document.getElementById("mediaPreviewTokenLabel");
-    if (mediaLabel) mediaLabel.textContent = tokenId ? `DEED #${tokenId} • ${stateLabel}` : stateLabel;
-    initMediaBoxes();
+    const idNum = Number(tokenId);
+    if (tokenId && Number.isInteger(idNum) && idNum > 0) {
+        // ยังไม่มิ้น / อ่านเชนไม่ได้: กล่อง 1 ใช้รูปมาตรฐาน, กล่อง 2/3 โหลดโมเดล 3D ของเลขนี้ตามปกติ
+        if (mediaLabel) mediaLabel.textContent = `DEED #${tokenId} • ${stateLabel} • 3D MODEL PREVIEW`;
+        const canvas = document.getElementById("mediaPreviewCanvas");
+        const grid = document.getElementById("legacyMediaPreviewGrid");
+        if (canvas) canvas.classList.add("hidden");
+        if (grid) grid.classList.remove("hidden");
+        buildFlipCard(document.getElementById("previewFrontContainer"), DEFAULT_FRONT_URI,
+            { kind: "video", uri: "" }, { toBack: "SHOW VIDEO", toFront: "SHOW IMAGE" });
+        routeModelBoxes(idNum);
+    } else {
+        if (mediaLabel) mediaLabel.textContent = tokenId ? `DEED #${tokenId} • ${stateLabel}` : stateLabel;
+        initMediaBoxes();
+    }
     if (typeof currentLoadedMediaData !== "undefined" && currentLoadedMediaData) {
         currentLoadedMediaData.front = "";
         currentLoadedMediaData.back = "";
@@ -5112,6 +5188,7 @@ window.inspectTokenFromInput = async function (value, opts) {
             console.warn("[INSPECTOR] RPC read failed:", contractErr);
             if (status) status.textContent = `RPC read failed for #${id}. Press SEARCH again.`;
             showNotification(`Could not read deed #${id} from RPC (not a missing token). Try again.`, "error");
+            try { clearDeedMediaPreview(id, "RPC READ FAILED"); } catch (_) {}
             return null;
         }
         clearInspectorOutputs();
