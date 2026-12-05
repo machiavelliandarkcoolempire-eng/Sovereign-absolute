@@ -245,14 +245,14 @@
 <!-- 🛡️ SYSTEM MODALS & OVERLAYS -->
 <!-- ========================================== -->
 <div id="gasSurgeWarning" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-950/95 border border-red-500 text-red-100 px-6 py-3 rounded-xl z-[99999] hidden shadow-[0_0_30px_rgba(239,68,68,0.8)] backdrop-blur-md">
-    <span class="font-cinzel font-black uppercase text-xs flex items-center gap-2"><span>ⓘ</span> Fees are high right now</span>
-    <p class="text-[10px] font-mono mt-1 text-red-300">Fees change often and may cost more than usual. You can wait, or go ahead.</p>
+    <span class="font-cinzel font-black uppercase text-xs flex items-center gap-2"><span>ⓘ</span> Network fees are high right now</span>
+    <p class="text-[10px] font-mono mt-1 text-red-300">Gas is a bit pricey right now. Wait, or go ahead.</p>
 </div>
 
 <div id="securityHardLockOverlay" class="fixed inset-0 bg-red-950/95 z-[99999] flex flex-col items-center justify-center p-6 hidden text-center font-mono border-4 border-red-600 m-4 rounded-2xl shadow-[0_0_60px_rgba(239,68,68,0.6)] backdrop-blur-xl">
     <span class="text-6xl mb-4 animate-bounce">🛡️</span>
     <h1 class="text-2xl md:text-3xl font-black text-red-100 tracking-widest mb-2 font-cinzel">Please switch to Base</h1>
-    <p class="text-xs md:text-sm text-red-300 max-w-md mb-8 font-bold leading-relaxed">This page only works on Base. Please switch your wallet to Base.</p>
+    <p class="text-xs md:text-sm text-red-300 max-w-md mb-8 font-bold leading-relaxed">This page runs on Base. Switch your wallet to Base.</p>
     <button onclick="window.location.reload();" class="px-8 py-3 bg-red-800 hover:bg-red-700 border border-red-400 text-white font-bold rounded-xl text-xs tracking-wider transition-all shadow-[0_0_20px_rgba(220,38,38,0.5)]">RELOAD PAGE</button>
 </div>
 
@@ -260,7 +260,7 @@
     <div class="chiaroscuro-bg p-6 md:p-8 rounded-2xl border border-amber-600/60 max-w-md w-full text-center shadow-[0_0_50px_rgba(217,119,6,0.3)]">
         <h3 class="text-base font-black font-cinzel text-amber-500 mb-3 uppercase tracking-widest">⛽ UPLOAD CREDIT NEEDED</h3>
         <p class="text-[11px] md:text-xs font-mono text-slate-300 leading-relaxed mb-6">
-            You do not have enough upload credit for this file. Add this much to continue: <br><span id="fundAmountDisplay" class="text-amber-400 font-bold text-lg block mt-2">0.0000</span> <span class="text-amber-500/70 text-[10px]">ETH (includes 20% extra)</span>
+            Need a bit more Irys upload credit for this file. Add: <br><span id="fundAmountDisplay" class="text-amber-400 font-bold text-lg block mt-2">0.0000</span> <span class="text-amber-500/70 text-[10px]">ETH (includes 20% extra)</span>
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
             <button onclick="if(typeof window.resolveFundConfirm === 'function') window.resolveFundConfirm(false)" class="w-full sm:w-1/2 bg-stone-950 text-stone-400 font-mono text-xs py-3.5 rounded-xl uppercase border border-stone-800 hover:bg-stone-900 transition-colors">CANCEL</button>
@@ -272,15 +272,15 @@
 <div id="novaWarnModal" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[80] hidden items-center justify-center p-4">
     <div class="chiaroscuro-bg p-6 md:p-8 rounded-2xl border border-red-900/80 max-w-lg w-full shadow-[0_0_60px_rgba(153,27,27,0.5)]">
         <h3 class="text-base font-black font-cinzel text-red-500 mb-4 border-b border-stone-800 pb-3 uppercase tracking-wider">
-            Before you sign
+            Quick check
         </h3>
         <p class="text-[11px] md:text-xs font-mono text-slate-300 leading-relaxed mb-6">
-            THE_SOVEREIGN_NOVA stores Identity DNA and Hidden Property on-chain. The owner can submit Nova again later. The Nova fee is charged only until absolute sovereignty is unlocked. Video and other media links are updated separately through updateIdentity.
+            NOVA records your Identity DNA and Hidden value on-chain. The fee is paid once, the first time only.
         </p>
         <label class="flex items-start gap-3 mb-6 cursor-pointer bg-black/50 p-4 rounded-xl border border-red-950">
             <input type="checkbox" id="novaAck" class="mt-1 accent-red-600 w-5 h-5 flex-shrink-0" />
             <span class="text-[10px] md:text-[11px] font-mono text-slate-400 uppercase tracking-wide leading-relaxed">
-                I checked the values. I understand only the token owner can send Nova.
+                Checked. Let's go.
             </span>
         </label>
         <div class="flex flex-col sm:flex-row gap-3">
@@ -304,7 +304,7 @@
                 5,555 SOVEREIGN DEEDS • BASE MAINNET • <span class="font-bold text-stone-300" id="hdrContract">0x06040F2e5301B2616491E113962A84d372b8f600</span>
             </p>
             <p class="mt-2 max-w-2xl text-xs md:text-sm leading-relaxed text-stone-300">
-                Each deed is a token on Base with its own identity and media. Minting gives you the starting setup. While you hold it, you can keep the original media or change it. You can browse without a wallet. Connect only when you want to take action.
+                Mint it, play with it. Swap your picture or video anytime, or keep the original.
             </p>
             <a href="#tokenInspectorSection" class="inline-flex mt-3 px-4 py-2 rounded-lg border border-amber-700 bg-black/50 text-amber-300 text-xs font-bold uppercase tracking-wide hover:border-amber-400">
                 START HERE: BROWSE TOKENS ↓
@@ -312,10 +312,9 @@
             <details class="mt-3 max-w-2xl rounded-lg border border-stone-800 bg-black/40 p-3 text-sm leading-relaxed text-stone-300">
                 <summary class="cursor-pointer font-semibold text-amber-300">HOW TOKEN IDENTITY WORKS</summary>
                 <div class="mt-3 space-y-3">
-                    <p>Minting gives your token the default setup. Changes are optional. While you hold the token, you can change its media links and identity.</p>
-                    <p>You can link to media hosted elsewhere. A link is only a pointer. It does not prove you own the file, and it does not give you rights to it.</p>
-                    <p>Uploading saves the file on Irys and fills in the link boxes. It does not change your token yet. If you need more upload credit, that is a separate small ETH payment on Base. Your token changes only when you press submit and sign.</p>
-                    <p>You are responsible for the media and links you choose, including rights and laws. Each marketplace or app decides for itself how and when to show them.</p>
+                    <p>Link media from anywhere. A link is just a pointer; it does not make the file yours.</p>
+                    <p>Uploading saves your file on Irys and fills in the boxes. Your token changes only when you submit and sign. Irys credit is a small separate payment.</p>
+                    <p>Use media you have the right to use. Each marketplace shows it its own way.</p>
                 </div>
             </details>
         </div>
@@ -427,19 +426,18 @@
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-stone-800 pb-4 mb-6 gap-4">
         <div>
             <h2 class="text-xl font-black font-cinzel gold-text uppercase tracking-tight">TOKEN MEDIA PREVIEW</h2>
-            <p class="text-[10px] font-mono text-stone-500 uppercase tracking-wide mt-1">SEE THE TOKEN’S IMAGE, VIDEO AND 3D MODEL</p>
+            <p class="text-[10px] font-mono text-stone-500 uppercase tracking-wide mt-1">PREVIEW THE TOKEN’S COVER, MEDIA & PROJECT 3D ASSETS</p>
         </div>
-        <span id="mediaPreviewTokenLabel" class="text-[10px] font-mono text-stone-500 uppercase" aria-live="polite">Enter a token number</span>
+        <span id="mediaPreviewTokenLabel" class="text-[10px] font-mono text-stone-500 uppercase" aria-live="polite">Waiting for token ID</span>
     </div>
     <div class="info-box mt-4 p-4 border border-amber-900/50 rounded-xl bg-black/40">
-        <p>SAFETY NOTE: This page never runs anyone's 3D or HTML code. Boxes 2 and 3 show only the project's own 3D files. Your Front, Back and Video links are shown only as an image or a video. Other apps and marketplaces may show your links differently.</p>
+        <p>3D boxes show this project's models only. Your links show as images or videos.</p>
     </div>
 
     <!-- DYNAMIC CANVAS PREVIEW CONTAINER -->
     <div id="mediaPreviewCanvas" class="hidden rounded-xl border border-stone-800 bg-black/80 p-4 md:p-6" aria-live="polite">
         <div id="mediaPreviewCanvasTitle" class="text-[10px] font-mono font-black uppercase tracking-widest text-amber-400 mb-4"></div>
         <div id="mediaPreviewCanvasContent" class="w-full"></div>
-        <p class="text-[9px] font-mono text-stone-500 uppercase mt-4">Boxes 2 and 3 work for any token number, even if it is not minted yet. Press PLAY 3D to start.</p>
     </div>
 
     <!-- THREE MODE PREVIEW GRID -->
@@ -458,7 +456,7 @@
         <!-- MODE 2 SLOT -->
         <article class="min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                <h3 class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">MODE 2: 3D MODEL • STANDARD DEEDS</h3>
+                <h3 class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">MODE 2: 3D STANDARD DEEDS (AUTO-ROTATE)</h3>
                 <div class="flex gap-2 w-full sm:w-auto">
                     <button type="button" data-3d-toggle="previewBackContainer" onclick="toggle3DPlayback('previewBackContainer')" aria-controls="previewBackContainer" aria-pressed="false" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-[10px]">▶ PLAY 3D</button>
                     <button type="button" onclick="togglePreviewFullscreen('previewBackContainer')" aria-controls="previewBackContainer" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-[10px]">OPEN FULL SCREEN</button>
@@ -472,14 +470,14 @@
         <!-- MODE 3 SLOT -->
         <article class="min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                <h3 id="mode3Title" class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">MODE 3: 3D MODEL • ARC-09 SHOWCASE</h3>
+                <h3 id="mode3Title" class="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest">MODE 3: 3D ARC-09 SHOWCASE (AUTO-ROTATE)</h3>
                 <div class="flex gap-2 w-full sm:w-auto">
                     <button type="button" data-3d-toggle="previewVideoContainer" onclick="toggle3DPlayback('previewVideoContainer')" aria-controls="previewVideoContainer" aria-pressed="false" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-[10px]">▶ PLAY 3D</button>
                     <button type="button" onclick="togglePreviewFullscreen('previewVideoContainer')" aria-controls="previewVideoContainer" class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-[10px]">OPEN FULL SCREEN</button>
                 </div>
             </div>
             <div id="previewVideoContainer" class="preview-slot relative flex items-center justify-center overflow-hidden rounded-xl bg-black p-3" style="aspect-ratio: 4 / 3; min-height: 220px" aria-label="Mode 3 3D council and ship deeds">
-                <span class="text-[10px] font-mono text-stone-500 text-center uppercase">3D model ready. Press PLAY 3D to start.</span>
+                <span class="text-[10px] font-mono text-stone-500 text-center uppercase">3D Canvas Standalone Viewport Active.</span>
             </div>
     <details class="mt-3 rounded-xl border border-slate-800 bg-black/40 p-3 text-left">
         <summary class="cursor-pointer text-[10px] font-mono font-bold tracking-wide text-slate-300">
@@ -526,7 +524,7 @@
                 <div class="mb-2 bg-black/60 p-4 rounded-xl border border-stone-800 shadow-inner">
                     <label for="mintQuantity" class="text-[10px] text-stone-400 font-mono block mb-2 uppercase tracking-wider">NUMBER OF NEXT SEQUENTIAL DEEDS</label>
                     <input type="number" id="mintQuantity" min="1" max="20" step="1" value="1" class="w-full bg-black border border-stone-700 p-3.5 text-sm font-mono text-amber-400 rounded-lg outline-none focus:border-amber-500 transition-all" />
-                    <p class="text-[9px] font-mono text-stone-500 mt-2 uppercase leading-relaxed">Batch size: 1–20. The total fee appears in a notice before your wallet opens. IDs are assigned in order; Council IDs (111, 222, …) are charged the Council price. Mint media uses the configured V18 front and reverse references.</p>
+                    <p class="text-[9px] font-mono text-stone-500 mt-2 uppercase leading-relaxed">Batch size: 1–20. The total fee appears in a notice before your wallet opens. IDs are assigned in order; Council IDs (111, 222, …) are charged the Council price.</p>
                 </div>
 
                 <button id="executeForgeBtn" onclick="if(typeof openForgeConsentModal === 'function') openForgeConsentModal('REBIRTH', this)" class="btn-rebirth-bright text-sm py-4 rounded-xl font-black tracking-widest w-full">
@@ -575,11 +573,11 @@
         <div class="bg-zinc-900 border border-red-900/50 p-6 rounded-lg max-w-lg w-full shadow-[0_0_40px_rgba(185,28,28,0.15)] relative overflow-hidden">
             
             <h2 class="text-xl font-bold text-red-500 mb-4 tracking-widest border-b border-red-900/30 pb-2">
-                BEFORE YOU MINT
+                READY TO MINT?
             </h2>
             
             <div class="text-stone-300 text-sm space-y-3 mb-6 leading-relaxed max-h-60 overflow-y-auto pr-2 custom-scrollbar">
-                <p>I understand this is digital art, not an investment, and minting is final.</p>
+                <p>You're buying digital art. Mints are final.</p>
             </div>
             
             <div class="flex items-start space-x-3 mb-6 p-3 bg-black/50 border border-stone-800 rounded hover:border-stone-700 transition-colors">
@@ -588,16 +586,16 @@
                 </div>
                 <label for="forgeModalCheckbox" class="font-medium text-stone-300 text-sm cursor-pointer select-none">
                     <br>
-                    <span class="text-stone-500 text-xs">(I understand and accept.)</span>
+                    <span class="text-stone-500 text-xs">(Got it.)</span>
                 </label>
             </div>
 
             <div class="flex justify-end space-x-4">
                 <button onclick="closeForgeConsentModal(false)" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded transition-colors text-sm font-bold tracking-wider">
-                    ABORT
+                    CANCEL
                 </button>
                 <button id="forgeModalConfirmBtn" class="px-4 py-2 bg-red-900/30 text-stone-500 border border-red-900/30 rounded transition-all duration-300 text-sm font-bold uppercase tracking-wide">
-                    CONFIRM & FORGE
+                    MINT NOW
                 </button>
             </div>
         </div>
@@ -685,7 +683,7 @@
 <!-- 🚨 ARCHITECT NOTICE (IRONCLAD RULE 3) -->
 <div class="notice-box bg-red-950/60 border border-red-700 p-4 rounded-xl mb-6 shadow-inner max-w-4xl mx-auto">
     <p class="text-[10px] font-mono leading-relaxed text-center">
-        <span class="notice-tag font-bold">TIP:</span> Marketplaces use the Front URI only as the cover image, so Front should be a still image (PNG/JPG/WEBP). Put your video or 3D animation in Back URI and Video URI (same value). It is usually shown when someone opens the token. Each marketplace or app decides how it looks.
+        <span class="notice-tag font-bold">TIP:</span> Marketplaces use the Front URI only as the cover image, so Front should be a still image (PNG/JPG/WEBP). The animation (video or 3D) is set in Back URI and Video URI (same value) and is usually seen when the token is opened. How it appears depends on each marketplace or app.
     </p>
 </div>
 
@@ -712,22 +710,18 @@
         
     <div class="info-box mt-6 p-5 md:p-6 border border-amber-900/50 rounded-2xl bg-black/40 space-y-3">
         <h3 class="text-sm font-black font-cinzel text-amber-400 tracking-wide">What is Nova?</h3>
-        <p>Nova is optional. You don't need it to change your image or video. That is free, anytime.</p>
-        <p>Use Nova only if you run your own metadata gateway: your own link that tells marketplaces your deed's name, image and video. Paste that link in <strong>Hidden</strong>, and fill in <strong>Identity DNA</strong> too. Both are required.</p>
+        <p>Records your Identity DNA and Hidden (your own Token URI) on-chain and unlocks Absolute Sovereignty. To use your own link, fill in both.</p>
         <p class="text-stone-400"><strong>If your server goes down,</strong> your deed may show blank. To fix it, submit Nova again with blank values. Your deed goes back to the project's default link.</p>
-        <p>Fee: one time only. Council deeds and unlocked deeds pay nothing.</p>
+        <p>Fee: paid once, the first time only. Council deeds pay nothing.</p>
     </div>
 
     <div class="mt-8">
         <div class="p-5 md:p-6 border border-rose-900/50 rounded-2xl bg-black/40 shadow-inner mb-4">
-            <span class="text-[10px] font-mono text-rose-400 uppercase tracking-widest block mb-4 pb-4 border-b border-stone-800 leading-relaxed">
-            • Unlocks Absolute Sovereignty: your own Token URI for this deed.
-            </span>
             <button id="btnNovaOpen" onclick="document.getElementById('novaWarnModal').classList.remove('hidden')" class="w-full btn-gold-master rounded-xl py-4 text-xs md:text-sm shadow-[0_0_20px_rgba(217,119,6,0.3)]">[ ⚡ ACTIVATE NOVA ]</button>
         </div>
         <div class="p-5 md:p-6 border border-rose-900/50 rounded-2xl bg-black/40 shadow-inner">
             <h3 class="text-sm font-black font-cinzel text-rose-400 mb-4 uppercase tracking-widest border-b border-stone-800 pb-2">📜 UPDATE MEDIA LINKS (FRONT / BACK / VIDEO)</h3>
-            <p class="text-[10px] font-mono text-stone-500 tracking-wide leading-relaxed mb-4">Media links can be updated by the token owner at any time; Nova is not required.</p>
+            <p class="text-[10px] font-mono text-stone-500 tracking-wide leading-relaxed mb-4">Updates your token's Front, Back and Video links. Blank fields stay unchanged.</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label class="text-[10px] text-stone-400 font-mono block mb-2 uppercase tracking-wider">Target Token ID</label>
@@ -746,7 +740,7 @@
                     <input type="text" id="updateVideoUriInput" placeholder="Video URI — leave blank to keep current" class="w-full bg-black border border-stone-800 p-3 text-sm font-mono text-amber-500 rounded-xl outline-none focus:border-amber-500 transition-all" />
                 </div>
             </div>
-            <p class="text-[10px] font-mono text-stone-500 tracking-wide leading-relaxed mb-4">Optional. Your token, your media, your choice. You are fully responsible for the media you display. Links are displayed, not verified. Marketplaces decide how they show them.</p>
+            <p class="text-[10px] font-mono text-stone-500 tracking-wide leading-relaxed mb-4">Your token, your media, your choice.</p>
             <button id="btnSubmitUpdateIdentity" onclick="if(typeof executeUpdateIdentity === 'function') executeUpdateIdentity(this)" class="w-full bg-stone-950 border border-rose-700 text-rose-400 font-black font-mono text-xs md:text-sm py-4 rounded-xl uppercase tracking-wider hover:bg-rose-950 transition-all shadow-[0_0_15px_rgba(153,27,27,0.2)]">[ 📜 SUBMIT IDENTITY UPDATE ]</button>
         </div>
     </div>
@@ -825,7 +819,7 @@
 <section class="chiaroscuro-bg mt-6 p-5 md:p-6 rounded-2xl border border-slate-800 shadow-inner">
     <span class="text-[11px] font-mono text-slate-500 uppercase block border-b border-slate-800 pb-2 font-bold tracking-wider">// ACTIVITY LOG</span>
     <div id="systemLogBox" class="mt-4 text-[10px] md:text-[11px] font-mono h-32 overflow-y-auto scroll-dark text-slate-400 space-y-1.5 select-text bg-black/50 p-3 rounded-xl border border-stone-900">
-        <div>[SYSTEM ONLINE] Ready for execution parameters entry.</div>
+        <div>[SYSTEM ONLINE] Ready.</div>
     </div>
 </section>
 
@@ -837,9 +831,8 @@
     </h4>
 
     <p class="text-[10px] font-mono text-slate-500 leading-relaxed">
-        Live token data from Base, read-only. No wallet needed to browse.<br>
-        To upload, connect your wallet and pick a token. The page checks automatically if you can upload. Your token changes only when you press SUBMIT. Upload credit top-ups are separate.<br>
-        Front, Back and Video links are shown only as images or videos. This page never runs anyone’s 3D or HTML code. Boxes 2 and 3 show only the project’s own 3D files.
+        Live, read-only Base token data. Browsing requires no wallet.<br>
+        To upload, connect your wallet and select a token; the dashboard checks upload eligibility automatically. Token changes are written on-chain only when you press SUBMIT. Irys top-ups are separate.<br>
     </p>
 
 
@@ -1502,7 +1495,7 @@ async function checkGasSurge() {
         if (maxFee > surgeThreshold) {
             const warn = document.getElementById('gasSurgeWarning');
             if (warn) {
-                warn.innerText = "ⓘ Fees are high right now. You can wait, or go ahead.";
+                warn.innerText = "ⓘ Network fees are high right now. You can wait or continue.";
                 warn.classList.remove('hidden');
                 
                 if (gasSurgeTimeoutId !== null) clearTimeout(gasSurgeTimeoutId);
@@ -1761,7 +1754,7 @@ async function closeForgeConsentModal(isConfirmed, type, e) {
 
     if (isConfirmed) {
         if (checkbox && !checkbox.checked) {
-            if (typeof showNotification === 'function') showNotification("EXCEPTION: You must acknowledge the Sovereign Terms.", "error");
+            if (typeof showNotification === 'function') showNotification("Tick the box to continue.", "error");
             return;
         }
         if (modal) modal.classList.add('hidden');
@@ -2544,7 +2537,7 @@ async function executeArchitectCentralizedUploadCore(type, inspectedId) {
     const activeContract = window.secureContract || (typeof secureContract !== 'undefined' ? secureContract : null);
 
     if (!activeContract || !activeSigner) { 
-        if (typeof showNotification === 'function') showNotification("Action suspended: Authenticate wallet signature first.", "error"); 
+        if (typeof showNotification === 'function') showNotification("Connect your wallet and sign first.", "error"); 
         if (typeof safeAppendLog === 'function') safeAppendLog("[SECURITY BLOCK] Wallet signature or contract uninitialized.", "text-red-500 font-bold");
         if (btn) toggleButtonLoading(btn, false);
         return; 
@@ -2561,7 +2554,7 @@ async function executeArchitectCentralizedUploadCore(type, inspectedId) {
         const isHolder = Boolean(privs.isHolder);
 
         if (!isArchitectOrOwner && !isHolder) {
-            if (typeof showNotification === 'function') showNotification("SECURITY ENFORCEMENT: Access strictly restricted to Sovereign Deed Holders.", "error");
+            if (typeof showNotification === 'function') showNotification("Only deed holders can use this.", "error");
             if (typeof safeAppendLog === 'function') safeAppendLog(`[SECURITY BLOCK] Unauthorized upload attempt by Non-Holder: ${userAddress}`, "text-red-500 font-bold");
             if (btn) toggleButtonLoading(btn, false);
             return;
@@ -2602,7 +2595,7 @@ async function executeArchitectCentralizedUploadCore(type, inspectedId) {
 
         const isHtmlPayload = (mimeType === 'text/html' || ext === 'html' || ext === 'htm');
         if (isHtmlPayload && !isArchitectOrOwner) {
-            if (typeof showNotification === 'function') showNotification("SECURITY VIOLATION: HTML/DApp payload is strictly restricted to ARCHITECT and OWNER.", "error");
+            if (typeof showNotification === 'function') showNotification("HTML files are for the Architect and Owner only.", "error");
             if (typeof safeAppendLog === 'function') safeAppendLog(`[SECURITY ALERT] Intercepted HTML upload attempt by Holder: ${userAddress}`, "text-red-500 font-bold");
             if (btn) toggleButtonLoading(btn, false);
             return;
@@ -2985,14 +2978,14 @@ async function handleAccountsChangedEvent(accounts) {
     const hdrAddress = document.getElementById('hdrAddress');
     
     if (isDisconnected) {
-        showNotification("SECURITY PROTOCOL: Wallet disconnected. System entering Standby mode.", "error");
+        showNotification("Wallet disconnected.", "error");
         
         appendLog("Wallet disconnected by user.", "text-yellow-400 font-bold");
         
         if (walletInfo) walletInfo.classList.add('hidden');
         if (hdrAddress) hdrAddress.textContent = "—";
     } else {
-        showNotification("IDENTITY SHIFT DETECTED: Account switched successfully.", "warning");
+        showNotification("Account switched.", "warning");
         
         appendLog(`Identity vector shift detected to: ${accounts[0]}`, "text-yellow-400 font-bold");
         
@@ -3202,7 +3195,7 @@ async function closeNovaWarn(isConfirmed) {
     if (isConfirmed) {
         const ackCheckbox = document.getElementById('novaAck');
         if (ackCheckbox && !ackCheckbox.checked) {
-            showNotification("EXCEPTION: You must acknowledge the risk conditions before proceeding.", "error");
+            showNotification("Tick the box to continue.", "error");
             if (modal) modal.classList.remove('hidden');
             return;
         }
@@ -4897,10 +4890,10 @@ function setMode3Title(src) {
     const el = document.getElementById("mode3Title");
     if (!el) return;
     const s = String(src || CANVAS_PREVIEW_MODE3);
-    let label = "MODE 3: 3D MODEL • ARC-09 SHOWCASE";
-    if (/ARC-01\.html/.test(s)) label = "MODE 3: 3D MODEL • ARC-01 • TOKEN #1";
-    else if (/SHIP_(\d+)\.html/.test(s)) label = `MODE 3: 3D MODEL • SPACESHIP • TOKEN #${s.match(/SHIP_(\d+)\.html/)[1]}`;
-    else if (/SOVEREIGN_COUNCIL\.html/.test(s)) label = "MODE 3: 3D MODEL • COUNCIL SHOWCASE";
+    let label = "MODE 3: 3D ARC-09 SHOWCASE (AUTO-ROTATE)";
+    if (/ARC-01\.html/.test(s)) label = "MODE 3: 3D ARC-01 • TOKEN #1 (AUTO-ROTATE)";
+    else if (/SHIP_(\d+)\.html/.test(s)) label = `MODE 3: 3D SPACESHIP FLEET • TOKEN #${s.match(/SHIP_(\d+)\.html/)[1]} (AUTO-ROTATE)`;
+    else if (/SOVEREIGN_COUNCIL\.html/.test(s)) label = "MODE 3: 3D COUNCIL SHOWCASE (AUTO-ROTATE)";
     el.textContent = label;
 }
 
